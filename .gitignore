@@ -1,0 +1,49 @@
+# -----------------------------
+# IntelliJ IDEA project files
+# -----------------------------
+.idea/
+*.iml
+
+# --------------------------------
+# Python
+# --------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+
+# virtual environment
+venv/
+.env/
+env/
+.venv/
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# --------------------------------
+# Kafka logs / temp files
+# --------------------------------
+logs/
+*.log
+*.out
+
+# --------------------------------
+# OS / Editor files
+# --------------------------------
+.DS_Store
+Thumbs.db
+
+# --------------------------------
+# Bytecode / build artifacts
+# --------------------------------
+*.class
+*.jar
+*.war
+*.ear
+build/
+dist/
