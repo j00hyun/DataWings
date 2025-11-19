@@ -12,7 +12,7 @@ EBIRD_API_KEY = "b91qtjeggi36"
 EBIRD_API_URL = "https://api.ebird.org/v2/data/obs/CA/recent?back=30"
 
 # Kafka broker address (EC2 public IP)
-BOOTSTRAP_SERVERS = "18.237.156.182:9092"
+BOOTSTRAP_SERVERS = "52.42.128.112:9092"
 
 # Kafka topic name
 TOPIC_NAME = "ebird.ca.raw"
