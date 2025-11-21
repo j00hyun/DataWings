@@ -13,6 +13,7 @@
 
     "flush.size": "100",
     "rotate.interval.ms": "1800000",
+    "rotate.schedule.interval.ms": "1800000",
 
     "format.class": "io.confluent.connect.s3.format.json.JsonFormat",
     "storage.class": "io.confluent.connect.s3.storage.S3Storage",
@@ -21,7 +22,7 @@
 
     "prefix.path": "real-time/CA",
     "path.format": "YYYY/MM",
-    "partition.duration.ms": "2592000000",
+    "partition.duration.ms": "1800000",
     "locale": "en",
     "timezone": "UTC",
 
