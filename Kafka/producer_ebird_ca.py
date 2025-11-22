@@ -3,6 +3,7 @@ import json
 import time
 from kafka import KafkaProducer
 from datetime import datetime
+import sqlite3
 import os
 
 # eBird API key
@@ -17,14 +18,26 @@ BOOTSTRAP_SERVERS = "localhost:9092"
 # Kafka topic name
 TOPIC_NAME = "ebird.ca.raw"
 
-# Create a Kafka producer
-producer = KafkaProducer(
-    bootstrap_servers=BOOTSTRAP_SERVERS,
-    value_serializer=lambda v: json.dumps(v).encode("utf-8")
-)
+# SQLite DB file
+DB_PATH = "/home/ubuntu/sent_keys.db"
 
-# File path to store the latest observation time
-LAST_SEEN_FILE = "/home/ubuntu/last_seen.txt"
+# Init SQLite
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+
+    # Create table if not exists
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sent_keys_ca (
+            key TEXT PRIMARY KEY
+        )
+    """)
+    conn.commit()
+    return conn
+
+# Create unique key for each record
+def make_unique_key(r):
+    return f"{r.get('subId','NA')}_{r.get('comName','NA')}_{r.get('lat','NA')}_{r.get('lng','NA')}_{r.get('obsDt','NA')}"
 
 # Call eBird API and return JSON list
 def fetch_data():
@@ -59,7 +72,8 @@ def clean_record(r):
         "obsDt": obs,  # ← ISO8601     # date and time when the bird was observed
         "howMany": r.get("howMany"),   # number of birds observed
         "lat": r.get("lat"),           # latitude of the observation point
-        "lng": r.get("lng")            # longitude of the observation point
+        "lng": r.get("lng"),           # longitude of the observation point
+        "subId": r.get("subId")        # ID of the checklist (one birdwatching report)
     }
 
 # Create current timestamp string for logs
@@ -67,71 +81,42 @@ def now():
     # Format: "YYYY-MM-DD HH:MM:SS"
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-def load_last_seen():
-    """
-    Read last seen observation time from file.
-    - If file exists: read from file and parse as datetime.
-    - If file does not exist: return a very old date (year 2000).
-    """
+# Create a Kafka producer
+producer = KafkaProducer(
+    bootstrap_servers=BOOTSTRAP_SERVERS,
+    value_serializer=lambda v: json.dumps(v).encode("utf-8")
+)
 
-    # Check if the file exists on disk
-    if os.path.exists(LAST_SEEN_FILE):
-        with open(LAST_SEEN_FILE, "r") as f:
-            # Read text -> strip spaces/newlines -> convert to datetime
-            return datetime.fromisoformat(f.read().strip())
-
-    # If there is no file yet, start from a very old time.
-    return datetime.fromisoformat("2000-01-01T00:00:00")
-
-def save_last_seen(ts):
-    """
-    Save the latest observation time to file.
-    - ts is a datetime object.
-    - We store it as ISO string, e.g. "2025-11-20T08:30:39".
-    """
-    with open(LAST_SEEN_FILE, "w") as f:
-        f.write(ts.isoformat())
+conn = init_db()
+cur = conn.cursor()
 
 # Main loop
 while True:
-    # Load last_seen from file (or default old value)
-    last_seen = load_last_seen()
-    # We will update this while we process new records
-    new_last_seen = last_seen
-
     print(f"[CA][{now()}] Fetching eBird data")
-    # Step 1: Call eBird API
+    # Call eBird API
     data = fetch_data()
 
     print(f"[CA][{now()}] Cleaning {len(data)} records")
 
-    # Step 2: Clean all records from the API
+    # Clean all records from the API
     cleaned = [clean_record(d) for d in data]
 
-    print(f"[CA][{now()}] Sending {len(cleaned)} cleaned records to Kafka")
+    new_count = 0
 
-    # Step 3: Send only NEW records to Kafka
     for item in cleaned:
-        # Parse observation time from string to datetime object
-        # item["obsDt"] is in ISO8601 format now
-        obs_time = datetime.fromisoformat(item["obsDt"])
+        uk = make_unique_key(item)
 
-        # Only send record if its obsDt is strictly newer than last_seen
-        if obs_time > last_seen:
-            # Send message to Kafka topic.
-            # - value is JSON-encoded bird record
+        # Try to insert; if duplicate, it will be ignored
+        cur.execute("INSERT OR IGNORE INTO sent_keys_ca (key) VALUES (?)", (uk,))
+        if cur.rowcount > 0:  # rowcount > 0 → new key added
             producer.send(TOPIC_NAME, value=item)
+            new_count += 1
 
-            # Update the new_last_seen to the max timestamp we see
-            new_last_seen = max(new_last_seen, obs_time)
-
-    # Force all buffered messages to be sent to Kafka
+    conn.commit()
     producer.flush()
 
-    # Save the latest observation time so next run starts from here
-    save_last_seen(new_last_seen)
-
-    print(f"[CA][{now()}] Done. Waiting 30 mins\n")
+    print(f"[CA][{now()}] Sent {new_count} new records")
+    print(f"[CA][{now()}] Waiting 30 mins…\n")
 
     # Sleep for 30 minutes (1800 seconds)
     time.sleep(1800)
