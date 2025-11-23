@@ -20,9 +20,9 @@
 
     "partitioner.class": "io.confluent.connect.storage.partitioner.TimeBasedPartitioner",
 
-    "prefix.path": "real-time/CA",
-    "path.format": "YYYY/MM",
-    "partition.duration.ms": "1800000",
+    "topics.dir": "real-time/CA",
+    "path.format": "'year'=YYYY/'month'=MM/'day'=dd",
+    "partition.duration.ms": "86400000",
     "locale": "en",
     "timezone": "UTC",
 
