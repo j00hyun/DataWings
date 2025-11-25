@@ -59,10 +59,15 @@ def clean_record(r):
     # obsDt: "2025-11-19 17:44"
     obs = r.get("obsDt")
 
+    # If obsDt is missing OR does not contain a space,
+    # it means there is no time (e.g., "2025-11-05").
+    # We skip (remove) this record by returning None.
+    if not obs or " " not in obs:
+        return None
+
     # Convert to ISO8601 format: "YYYY-MM-DDTHH:MM:SS"
     # Example: "2025-11-19 17:44" -> "2025-11-19T17:44:00"
-    if obs and " " in obs:
-        obs = obs.replace(" ", "T") + ":00"
+    obs = obs.replace(" ", "T") + ":00"
 
     # Return a smaller, cleaner record
     return {
@@ -99,7 +104,13 @@ while True:
     print(f"[CA][{now()}] Cleaning {len(data)} records")
 
     # Clean all records from the API
-    cleaned = [clean_record(d) for d in data]
+    cleaned = []
+    for d in data:
+        c = clean_record(d)
+
+        # Only keep the record if clean_record() did NOT return None.
+        if c is not None:
+            cleaned.append(c)
 
     new_count = 0
 
