@@ -2,11 +2,14 @@ from pyspark.sql import SparkSession, functions as F
 import argparse
 
 def parse_args():
-    p = argparse.ArgumentParser(description="ONI Monthly ETL")
-    p.add_argument("--input", required=True, help="Path to ONI CSV file")
-    p.add_argument("--output", required=True, help="Output path for monthly ONI dataset")
+    p = argparse.ArgumentParser(description="oni monthly etl")
+    p.add_argument("--input", required=True, help="path to oni csv file")
+    p.add_argument("--output", required=True, help="output path for monthly oni dataset")
+    p.add_argument("--start-year", type=int, default=2020,
+                   help="minimum year to keep (inclusive)")
+    p.add_argument("--end-year", type=int, default=2024,
+                   help="maximum year to keep (inclusive)")
     return p.parse_args()
-
 
 def main():
     args = parse_args()
@@ -26,9 +29,12 @@ def main():
     # Convert Year column & remove header repeats
     oni = (
         oni_raw
-        .withColumn("Year", F.col("Year").cast("int"))
-        .filter(F.col("Year").isNotNull())
-        .filter((F.col("Year") >= 2020) & (F.col("Year") <= 2024))
+        .withColumn("year", F.col("Year").cast("int"))
+        .filter(F.col("year").isNotNull())
+        .filter(
+            (F.col("year") >= args.start_year) &
+            (F.col("year") <= args.end_year)
+        )
     )
 
     # Unpivot
@@ -37,7 +43,7 @@ def main():
     stack_expr = "stack(12, " + ", ".join([f"'{s}', {s}" for s in seasons]) + ") as (season, oni)"
 
     oni_long = (
-        oni.select("Year", F.expr(stack_expr))
+        oni.select("year", F.expr(stack_expr))
             .withColumn("oni", F.col("oni").cast("double"))
     )
 
@@ -85,11 +91,11 @@ def main():
     oni_final = (
         oni_long
         .withColumn("month_name", mapping_expr[F.col("month")])
-        .select("Year", "month", "month_name", "oni", "enso_phase")
-        .orderBy("Year", "month")
+        .select("year", "month", "month_name", "oni", "enso_phase")
+        .orderBy("year", "month")
     )
 
-    # show example rows
+    # show sample rows
     oni_final.show(5, truncate=False)
     
     (
