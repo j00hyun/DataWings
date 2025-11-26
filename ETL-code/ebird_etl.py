@@ -1,112 +1,140 @@
 from pyspark.sql import SparkSession, functions as F
 import argparse
 
+
 def parse_args():
-    p = argparse.ArgumentParser(description="eBird ETL(Parquet,select columns)")
-    p.add_argument("--input", required=True)
-    p.add_argument("--output", required=True)
+    p = argparse.ArgumentParser(description="ebird etl (parquet, select columns)")
+    p.add_argument("--input", required=True,
+                   help="Input path (single txt file or wildcard)")
+    p.add_argument("--output", required=True,
+                   help="Output path (parquet folder)")
+    p.add_argument("--start-year", type=int, default=2020,
+                   help="Minimum year to keep (inclusive)")
+    p.add_argument("--end-year", type=int, default=2024,
+                   help="Maximum year to keep (inclusive)")
     return p.parse_args()
 
 
-def main():
-    args = parse_args()
-
+def create_spark():
     spark = (
         SparkSession.builder
-        .appName("EbirdETL_Parquet_SelectedColumns")
+        .appName("ebird_etl_parquet_selected_columns")
         .getOrCreate()
     )
-    
-    # Read raw data - txt file with tab
+    return spark
+
+
+def read_raw_txt(spark, input_path):
     df = (
         spark.read
         .option("header", "true")
         .option("delimiter", "\t")
         .option("quote", '"')
         .option("escape", '"')
-        .csv(args.input)
+        .csv(input_path)
     )
-    
-    # remove all space between column names
+    return df
+
+
+def col_rename(df):
     for c in df.columns:
-        new_c = c.strip().replace(" ", "_")
+        new_c = c.strip().replace(" ", "_").lower()
         if new_c != c:
             df = df.withColumnRenamed(c, new_c)
+    return df
 
-    # Change type for existing columns
+
+def type_newCol(df):
     df = (
         df
-        .withColumn("LATITUDE", F.col("LATITUDE").cast("double"))
-        .withColumn("LONGITUDE", F.col("LONGITUDE").cast("double"))
-        .withColumn("COUNTRY", F.trim(F.col("COUNTRY")))
-        .withColumn("STATE_PROVINCE", F.trim(F.col("STATE")))
-        .withColumn("COUNTY", F.trim(F.col("COUNTY")))
-        .withColumn("OBSERVATION_DATE", F.to_date(F.col("OBSERVATION_DATE"), "yyyy-MM-dd"))
+        .withColumn("latitude", F.col("latitude").cast("double"))
+        .withColumn("longitude", F.col("longitude").cast("double"))
+        .withColumn("country", F.trim(F.col("country")))
+        .withColumn("state", F.trim(F.col("state")))
+        .withColumn("county", F.trim(F.col("county")))
+        .withColumn(
+            "observation_date",
+            F.to_date(F.col("observation_date"), "yyyy-MM-dd")
+        )
     )
 
-
-    # Create new columns
     df = (
         df
-        .withColumn("UID", F.expr("uuid()"))  
-        .withColumn("YEAR", F.year(F.col("OBSERVATION_DATE")))
-        .withColumn("MONTH", F.month(F.col("OBSERVATION_DATE")))
-        .withColumn("WEEK", F.weekofyear(F.col("OBSERVATION_DATE")))
+        .withColumn("uid", F.expr("uuid()"))
+        .withColumn("year", F.year(F.col("observation_date")))
+        .withColumn("month", F.month(F.col("observation_date")))
+        .withColumn("week", F.weekofyear(F.col("observation_date")))
     )
 
-    # Keep records only from 2020-2024
-    df = df.filter((F.col("YEAR") >= 2020) & (F.col("YEAR") <= 2024))
-    
+    return df
 
-    # Final column list
+
+def filter_by_year(df, start_year, end_year):
+    df = df.filter((F.col("year") >= start_year) & (F.col("year") <= end_year))
+    return df
+
+
+def final_columns(df):
     keep_cols = [
-        # Primary key
-        "UID",
+        "uid",
 
-        # Species taxonomy
-        "TAXON_CONCEPT_ID",
-        "CATEGORY",
-        "COMMON_NAME",
-        "SCIENTIFIC_NAME",
-        "SUBSPECIES_COMMON_NAME",
-        "SUBSPECIES_SCIENTIFIC_NAME",
+        "taxon_concept_id",
+        "category",
+        "common_name",
+        "scientific_name",
+        "subspecies_common_name",
+        "subspecies_scientific_name",
 
-        # Observation info
-        "OBSERVATION_COUNT",
-        "OBSERVATION_DATE", 
-        "YEAR",
-        "MONTH",
-        "WEEK",
-        "SAMPLING_EVENT_IDENTIFIER",
+        "observation_count",
+        "observation_date",
+        "year",
+        "month",
+        "week",
+        "sampling_event_identifier",
 
-        # Location
-        "LATITUDE",
-        "LONGITUDE",
-        "COUNTRY",
-        "STATE_PROVINCE",
-        "COUNTY"
+        "latitude",
+        "longitude",
+        "country",
+        "state", 
+        "county",
     ]
 
-    # Handle missing columns
     existing_cols = [c for c in keep_cols if c in df.columns]
     df_out = df.select(*existing_cols)
+    return df_out
 
-    # Sample rows
-    df_out.show(5, truncate=False)
 
-    # Parquet and partitioned by (year,month)
-    (df_out
-        .repartition("YEAR", "MONTH") 
-        .write
+def write_parquet(df, output_path):
+    (
+        df.write
         .mode("overwrite")
-        .parquet(args.output)
+        .parquet(output_path)
     )
 
-    print(f"Finished writing Parquet to {args.output}")
+
+def main():
+    args = parse_args()
+    spark = create_spark()
+
+    df_raw = read_raw_txt(spark, args.input)
+
+    df_norm = col_rename(df_raw)
+
+    df_typed = type_newCol(df_norm)
+
+    df_filtered = filter_by_year(df_typed, args.start_year, args.end_year)
+
+    df_out = final_columns(df_filtered)
+
+    # sample row
+    df_out.show(5, truncate=False)
+
+    write_parquet(df_out, args.output)
+
+    print("Finished writing Parquet to", args.output)
 
     spark.stop()
 
 
 if __name__ == "__main__":
     main()
-
