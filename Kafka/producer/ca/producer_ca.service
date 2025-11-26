@@ -1,0 +1,13 @@
+[Unit]
+Description=eBird Kafka CA Producer
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /home/ubuntu/kafka-producer/producer_ebird_ca.py
+Restart=always
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target
