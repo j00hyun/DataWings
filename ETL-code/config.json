@@ -1,19 +1,19 @@
 {
     "species": [
-        "species1",
-        "species2"
+        "gowwar",
+        "swathr2"
     ],
     "countries": [
         "US",
         "CA"
     ],
     "years": {
-        "start": 2020,
+        "start": 2015,
         "end": 2024
     },
     "paths": {
         "ebird_raw": "s3://cmpt732-datawings-project/historical-data/raw-data/ebird-txt",
-        "oni_raw": "s3://cmpt732-datawings-project/historical-data/raw-data/oni-csv/oni.csv",
+        "oni_raw": "s3://cmpt732-datawings-project/historical-data/raw-data/ONI-value.csv",
         "ebird_clean": "s3://cmpt732-datawings-project/historical-data/clean-data/ebird",
         "oni_clean": "s3://cmpt732-datawings-project/historical-data/clean-data/oni/",
         "ebird_monthly": "s3://cmpt732-datawings-project/historical-data/analysis-data/ebird_monthly",

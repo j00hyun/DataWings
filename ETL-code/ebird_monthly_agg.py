@@ -1,0 +1,61 @@
+from pyspark.sql import SparkSession, functions as F
+import argparse
+
+def parse_args():
+    p = argparse.ArgumentParser(description="ebird monthly aggregation by county")
+    p.add_argument("--input", required=True, help="path for ebird clean parquet")
+    p.add_argument("--output", required=True, help="output path for ebird monthly aggregation")
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+
+    spark = (
+        SparkSession.builder
+        .appName("ebird_monthly_aggregation")
+        .getOrCreate()
+    )
+
+    df = spark.read.parquet(args.input)
+    print(f"Number of input rows: {df.count()}")
+
+    df = df.withColumn(
+        "observation_count",
+        F.col("observation_count").cast("int")
+    )
+
+    monthly = (
+        df.groupBy("year", "month", "country", "state", "county")
+          .agg(
+              # how many total in this month this county
+              F.sum("observation_count").alias("total_obs"),
+
+              # how many record in this month this county
+              F.count("*").alias("num_records"),
+
+              # how many different day have records
+              F.countDistinct("observation_date").alias("num_days"),
+
+              # average latitude and longitude
+              F.avg("latitude").alias("avg_latitude"),
+              F.avg("longitude").alias("avg_longitude"),
+          )
+          # average observation counts
+          .withColumn(
+              "avg_daily_obs",
+              F.when(F.col("num_days") > 0,
+                     F.col("total_obs") / F.col("num_days"))
+               .otherwise(F.lit(None))
+          )
+          .orderBy("year", "month", "country", "state", "county")
+    )
+    print(f"Number of output rows: {monthly.count()}")
+
+    monthly.write.mode("overwrite").parquet(args.output)
+
+    spark.stop()
+
+
+if __name__ == "__main__":
+    main()
