@@ -1,0 +1,337 @@
+---
+title: "ebird_ml_new"
+author: "Jiayi Li"
+date: "2025-11-27"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r cars}
+# Load required libraries
+library(dplyr)
+library(randomForest)
+library(ggplot2)
+
+# Read the data
+data <- read.csv("~/Desktop/cmpt732/project/gw.csv")
+data = data %>% filter(country == 'United States')
+
+
+# Data preprocessing
+data_clean <- data %>%
+  mutate(
+    month = as.factor(month),
+    county = as.factor(county),
+    state = as.factor(state),
+    enso_phase = as.factor(enso_phase)
+  ) %>%
+  select(state, county, month, enso_phase, avg_daily_obs, 
+         avg_latitude, avg_longitude) %>%
+  na.omit()
+
+cat("Total observations:", nrow(data_clean), "\n")
+cat("Number of states:", length(unique(data_clean$state)), "\n")
+cat("Number of counties:", length(unique(data_clean$county)), "\n\n")
+
+# Check data distribution by state
+state_summary <- data_clean %>%
+  group_by(state) %>%
+  summarise(
+    n_observations = n(),
+    n_counties = n_distinct(county),
+    avg_birds = mean(avg_daily_obs)
+  ) %>%
+  arrange(desc(n_observations))
+
+print(state_summary)
+
+# ============================================================
+# BUILD SEPARATE RANDOM FOREST MODEL FOR EACH STATE
+# ============================================================
+
+# Initialize list to store models
+state_models <- list()
+state_performance <- data.frame()
+
+# Get list of states with sufficient data (at least 50 observations)
+states_to_model <- state_summary %>%
+  filter(n_observations >= 50) %>%
+  pull(state)
+
+cat("\n=== Building models for", length(states_to_model), "states ===\n\n")
+
+for (state_name in states_to_model) {
+  
+  cat("Processing state:", as.character(state_name), "\n")
+  
+  # Filter data for this state
+  state_data <- data_clean %>%
+    filter(state == state_name) %>%
+    droplevels()  # Remove unused factor levels
+  
+  # Check if state has enough data and multiple counties
+  n_counties <- length(unique(state_data$county))
+  
+  if (nrow(state_data) < 20 || n_counties < 2) {
+    cat("  Skipping - insufficient data or counties\n\n")
+    next
+  }
+  
+  cat("  Observations:", nrow(state_data), "\n")
+  cat("  Counties:", n_counties, "\n")
+  
+  # Check if county has too many levels for Random Forest
+  if (n_counties > 53) {
+    cat("  Using numeric features (too many counties)\n")
+    
+    # Create county-level features
+    state_data <- state_data %>%
+      group_by(county) %>%
+      mutate(
+        county_avg_obs = mean(avg_daily_obs, na.rm = TRUE),
+        county_lat = mean(avg_latitude, na.rm = TRUE),
+        county_lon = mean(avg_longitude, na.rm = TRUE)
+      ) %>%
+      ungroup()
+    
+    # Split into train/test
+    set.seed(123)
+    train_idx <- sample(1:nrow(state_data), size = 0.8 * nrow(state_data))
+    train_data <- state_data[train_idx, ]
+    test_data <- state_data[-train_idx, ]
+    
+    # Build model without county as factor
+    tryCatch({
+      model <- randomForest(
+        avg_daily_obs ~ month + enso_phase + county_lat + county_lon + county_avg_obs,
+        data = train_data,
+        ntree = 300,
+        importance = TRUE
+      )
+      
+      # Make predictions
+      predictions <- predict(model, newdata = test_data)
+      
+    }, error = function(e) {
+      cat("  Error building model:", e$message, "\n\n")
+      return(NULL)
+    })
+    
+  } else {
+    cat("  Using county as factor\n")
+    
+    # Split into train/test
+    set.seed(123)
+    train_idx <- sample(1:nrow(state_data), size = 0.8 * nrow(state_data))
+    train_data <- state_data[train_idx, ]
+    test_data <- state_data[-train_idx, ]
+    
+    # Build model with county as factor
+    tryCatch({
+      model <- randomForest(
+        avg_daily_obs ~ county + month + enso_phase,
+        data = train_data,
+        ntree = 300,
+        importance = TRUE
+      )
+      
+      # Filter test data to only include counties seen in training
+      test_data <- test_data %>%
+        filter(county %in% levels(train_data$county))
+      
+      if (nrow(test_data) == 0) {
+        cat("  No valid test data\n\n")
+        next
+      }
+      
+      # Make predictions
+      predictions <- predict(model, newdata = test_data)
+      
+    }, error = function(e) {
+      cat("  Error building model:", e$message, "\n\n")
+      return(NULL)
+    })
+  }
+  
+  # Calculate performance metrics
+  rmse <- sqrt(mean((test_data$avg_daily_obs - predictions)^2))
+  mae <- mean(abs(test_data$avg_daily_obs - predictions))
+  r2 <- cor(test_data$avg_daily_obs, predictions)^2
+  
+  cat("  RMSE:", round(rmse, 3), "\n")
+  cat("  MAE:", round(mae, 3), "\n")
+  cat("  R²:", round(r2, 3), "\n\n")
+  
+  # Store model
+  state_models[[as.character(state_name)]] <- model
+  
+  # Store performance
+  state_performance <- rbind(state_performance, data.frame(
+    state = as.character(state_name),
+    n_obs = nrow(state_data),
+    n_counties = n_counties,
+    rmse = rmse,
+    mae = mae,
+    r2 = r2
+  ))
+}
+
+# ============================================================
+# DISPLAY MODEL PERFORMANCE SUMMARY
+# ============================================================
+
+cat("\n=== MODEL PERFORMANCE SUMMARY ===\n")
+print(state_performance %>% arrange(desc(r2)))
+
+# Visualize performance across states
+if (nrow(state_performance) > 0) {
+  ggplot(state_performance, aes(x = reorder(state, r2), y = r2)) +
+    geom_bar(stat = "identity", fill = "steelblue") +
+    coord_flip() +
+    labs(title = "Model Performance by State (R²)",
+         x = "State", y = "R² Score") +
+    theme_minimal()
+}
+
+# ============================================================
+# GENERATE PREDICTIONS FOR ALL STATE-COUNTY COMBINATIONS
+# ============================================================
+
+cat("\n=== GENERATING PREDICTIONS CSV ===\n")
+
+all_predictions <- data.frame()
+
+for (state_name in names(state_models)) {
+  
+  cat("Generating predictions for:", state_name, "\n")
+  
+  # Get the model
+  model <- state_models[[state_name]]
+  
+  # Get state-specific data
+  state_data <- data_clean %>%
+    filter(state == state_name) %>%
+    droplevels()
+  
+  # Create lookup for county coordinates
+  county_lookup <- state_data %>%
+    group_by(county) %>%
+    summarise(
+      latitude = mean(avg_latitude, na.rm = TRUE),
+      longitude = mean(avg_longitude, na.rm = TRUE),
+      county_avg_obs = mean(avg_daily_obs, na.rm = TRUE)
+    )
+  
+  # Get unique values
+  unique_counties <- unique(state_data$county)
+  unique_months <- unique(state_data$month)
+  unique_enso <- unique(state_data$enso_phase)
+  
+  # Create prediction grid for this state
+  prediction_grid <- expand.grid(
+    county = unique_counties,
+    month = unique_months,
+    enso_phase = unique_enso,
+    stringsAsFactors = TRUE
+  )
+  
+  # Add county features
+  prediction_grid <- prediction_grid %>%
+    left_join(county_lookup, by = "county")
+  
+  # Check model formula to determine what features to use
+  n_counties <- length(unique_counties)
+  
+  if (n_counties > 53) {
+    # Model uses numeric features
+    prediction_grid$county_lat <- prediction_grid$latitude
+    prediction_grid$county_lon <- prediction_grid$longitude
+  }
+  
+  # Make predictions
+  tryCatch({
+    prediction_grid$predicted_birds <- predict(model, newdata = prediction_grid)
+    
+    # Add state and species columns and prepare output
+    state_predictions <- prediction_grid %>%
+      mutate(
+        state = state_name,
+        species = "Golden-winged Warbler"
+      ) %>%
+      select(state, county, month, enso_phase, species, latitude, longitude, predicted_birds)
+    
+    # Combine with all predictions
+    all_predictions <- rbind(all_predictions, state_predictions)
+    
+  }, error = function(e) {
+    cat("  Error generating predictions:", e$message, "\n")
+  })
+}
+
+# Sort and save
+final_predictions <- all_predictions %>%
+  arrange(state, county, month, enso_phase)
+
+# Save to CSV
+output_file <- "bird_predictions_gwus.csv"
+write.csv(final_predictions, output_file, row.names = FALSE)
+
+cat("\nPredictions saved to:", output_file, "\n")
+cat("Total predictions generated:", nrow(final_predictions), "\n")
+cat("States included:", length(unique(final_predictions$state)), "\n")
+
+# Display sample
+cat("\nSample predictions:\n")
+print(head(final_predictions, 15))
+
+# Summary statistics
+cat("\nPrediction Summary:\n")
+summary(final_predictions$predicted_birds)
+
+# ============================================================
+# SAVE ALL MODELS
+# ============================================================
+
+# Save all models in a single RDS file
+saveRDS(state_models, "state_models.rds")
+cat("\nAll models saved to: state_models.rds\n")
+
+# To load later:
+# loaded_models <- readRDS("state_models.rds")
+# colorado_model <- loaded_models[["Colorado"]]
+
+# ============================================================
+# FUNCTION TO MAKE PREDICTIONS FOR NEW DATA
+# ============================================================
+
+predict_birds_by_state <- function(state_name, county, month, enso_phase) {
+  # Load models
+  models <- readRDS("state_models.rds")
+  
+  if (!state_name %in% names(models)) {
+    return(paste("No model available for state:", state_name))
+  }
+  
+  model <- models[[state_name]]
+  
+  # Create input data
+  new_data <- data.frame(
+    county = factor(county),
+    month = factor(month),
+    enso_phase = factor(enso_phase)
+  )
+  
+  # Make prediction
+  prediction <- predict(model, newdata = new_data)
+  
+  return(prediction)
+}
+
+cat("\n=== EXAMPLE: Using prediction function ===\n")
+cat("Use: predict_birds_by_state('Colorado', 'Weld', '4', 'El Nino')\n")
+```
+
