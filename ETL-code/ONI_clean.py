@@ -27,7 +27,7 @@ def main():
     )
     print(f"Number of input rows: {oni_raw.count()}")
 
-    # Convert Year column & remove header repeats
+    # Convert year column & remove header repeats
     oni = (
         oni_raw
         .withColumn("year", F.col("Year").cast("int"))

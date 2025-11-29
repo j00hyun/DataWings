@@ -19,13 +19,13 @@ def main():
     )
     
 
-    # Read all subdirectories (countries) within the species folder
-    # The input is expected to be the species root folder (e.g., .../species1)
-    # We append "*" to ensure we read all child directories (US, CA, etc.)
+    # Read all child directories within the each specie folder
+    # append "*" to ensure we read all child directories
     input_path = f"{args.input_ebird.rstrip('/')}/*"
     ebird = spark.read.parquet(input_path)
     print(f"Number of input ebird rows: {ebird.count()}")
 
+    #ensure types of oni
     oni = (
         spark.read
         .option("header", "true")
@@ -50,14 +50,14 @@ def main():
         "county",
         "total_obs",
         "avg_daily_obs",
-        "avg_latitude",
-        "avg_longitude",
+        "median_latitude",
+        "median_longitude",
         "oni",
         "enso_phase"
     )
     
     (
-        final.coalesce(1)       # small dataset -> one file
+        final.coalesce(1)       # small dataset -> one file easier for later dashboard
              .write
              .mode("overwrite")
              .option("header", "true")

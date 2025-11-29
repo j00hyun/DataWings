@@ -37,9 +37,9 @@ def main():
               # how many different day have records
               F.countDistinct("observation_date").alias("num_days"),
 
-              # average latitude and longitude
-              F.avg("latitude").alias("avg_latitude"),
-              F.avg("longitude").alias("avg_longitude"),
+              # median latitude and longitude
+              F.percentile_approx("latitude", 0.5).alias("median_latitude"),
+              F.percentile_approx("longitude", 0.5).alias("median_longitude")
           )
           # average observation counts
           .withColumn(
