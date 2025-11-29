@@ -35,7 +35,7 @@ def read_raw_txt(spark, input_path):
     )
     return df
 
-
+# handle missing columns
 def col_rename(df):
     for c in df.columns:
         new_c = c.strip().replace(" ", "_").lower()
@@ -43,7 +43,7 @@ def col_rename(df):
             df = df.withColumnRenamed(c, new_c)
     return df
 
-
+# change types
 def type_newCol(df):
     df = (
         df
@@ -58,6 +58,7 @@ def type_newCol(df):
         )
     )
 
+    # create new columns needed
     df = (
         df
         .withColumn("uid", F.expr("uuid()"))
@@ -73,7 +74,7 @@ def filter_by_year(df, start_year, end_year):
     df = df.filter((F.col("year") >= start_year) & (F.col("year") <= end_year))
     return df
 
-
+# final  columns
 def final_columns(df):
     keep_cols = [
         "uid",
@@ -106,8 +107,11 @@ def final_columns(df):
 
 def write_parquet(df, output_path):
     (
-        df.write
+        df
+        .repartition("year")
+        .write
         .mode("overwrite")
+        .partitionBy("year") 
         .parquet(output_path)
     )
 
@@ -117,6 +121,7 @@ def main():
     spark = create_spark()
 
     df_raw = read_raw_txt(spark, args.input)
+    
     input_count = df_raw.count()
     print(f"Number of input rows: {input_count}")
 
@@ -132,7 +137,7 @@ def main():
     output_count = df_out.count()
     print(f"Number of output rows: {output_count}")
 
-    # sample row
+    # print sample row
     df_out.show(5, truncate=False)
 
     write_parquet(df_out, args.output)

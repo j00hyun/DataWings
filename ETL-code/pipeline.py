@@ -2,14 +2,14 @@ import json
 import subprocess
 from pathlib import Path
 
-#python3 pipeline.py
+#to run this file: python3 pipeline.py
 
 def run(cmd):
     print(f"\n=== Running: {cmd} ===")
     subprocess.run(cmd, shell=True, check=True)
 
 def main():
-    # load config
+    # load config.json file
     with open("config.json") as f:
         cfg = json.load(f)
 
@@ -25,18 +25,19 @@ def main():
     oni_clean = paths["oni_clean"]
     ebird_monthly = paths["ebird_monthly"]
     final_output = paths["final_output"]
-
-   
+    
+    print("\n step 1/4: cleaning oni")
     run(
         f"spark-submit ONI_clean.py "
         f"--input {oni_raw} "
         f"--output {oni_clean} "
         f"--start-year {year_start} --end-year {year_end}"
     )
-
+    
+    print("\n step 2&3/4: cleaning bird")
     for sp in species_list:
         for country in countries:
-            print(f"\n\n=== Processing {sp.upper()} - {country.upper()} ===")
+            print(f"\n Cleaning eBird ({sp.upper()} - {country.upper()})")
             raw_txt_path = f"{ebird_raw}/{sp}_{country}.txt"
             clean_out = f"{ebird_clean}/{sp}/{country}"
             agg_out = f"{ebird_monthly}/{sp}/{country}"
@@ -50,6 +51,7 @@ def main():
             )
 
             # aggregation
+            print(f"\n aggregation eBird ({sp.upper()} - {country.upper()})")
             run(
                 f"spark-submit ebird_monthly_agg.py "
                 f"--input {clean_out} "
@@ -57,6 +59,7 @@ def main():
             )
 
         # join ebird + ONI (per species, joining all countries)
+        print("\n step 4/4: join ebird and oni")
         species_agg_dir = f"{ebird_monthly}/{sp}"
         final_out_species = f"{final_output}/{sp}"
         
