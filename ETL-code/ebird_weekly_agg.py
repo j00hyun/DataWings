@@ -43,7 +43,9 @@ def main():
               # average latitude and longitude
               F.avg("latitude").alias("avg_latitude"),
               F.avg("longitude").alias("avg_longitude"),
-          )
+              F.expr("percentile_approx(latitude, 0.5)").alias("median_latitude"),
+              F.expr("percentile_approx(longitude, 0.5)").alias("median_longitude"),
+        )
           # average daily observation within the week
           .withColumn(
               "avg_daily_obs",
