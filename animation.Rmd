@@ -1,0 +1,157 @@
+---
+title: "Untitled"
+author: "Jiayi Li"
+date: "2025-11-28"
+output: html_document
+---
+
+```{r}
+self$default
+```
+
+
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+library(tidyverse)
+library(sf)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(gganimate)
+library(gifski)
+library(viridis)
+
+# 1. Load data -------------------------------------------------------------
+
+birds <- read.csv("~/Desktop/cmpt732/project/sw-weekly.csv")
+birds = filter(birds, enso_phase == 'El Nino')
+birds = birds %>% filter(!is.na(avg_daily_obs))
+
+
+birds <- birds %>%
+  mutate(
+    month = factor(month, levels = 1:12, labels = month.abb, ordered = TRUE)
+  )
+
+# 2. Maps: countries + state/province borders ------------------------------
+
+# Country outlines
+na_map <- ne_countries(
+  country = c("Canada", "United States of America"),
+  scale = "medium",
+  returnclass = "sf"
+)
+
+# State + province boundaries (admin-1)
+states_provinces <- ne_states(
+  country = c("United States of America", "Canada"),
+  returnclass = "sf"
+)
+
+# 3. Plot ------------------------------------------------------------------
+
+p <- ggplot() +
+  # Country basemap
+  geom_sf(
+    data = na_map,
+    fill = "#F2F2F2",
+    colour = "grey50",
+    linewidth = 0.3
+  ) +
+
+  # State & provincial subdivision borders
+  geom_sf(
+    data = states_provinces,
+    fill = NA,
+    colour = "grey60",
+    linewidth = 0.2
+  ) +
+
+  # Heatmap density contours (fade-in/out)
+  stat_density_2d(
+    data = birds,
+    aes(
+      x      = avg_longitude,
+      y      = avg_latitude,
+      fill   = after_stat(level),
+      alpha  = after_stat(level),
+      weight = avg_daily_obs
+    ),
+    geom    = "polygon",
+    contour = TRUE,
+    colour  = NA
+  ) +
+
+  # Color legend — only relabel 0–1300 (do NOT transform underlying data)
+  scale_fill_viridis_c(
+  option    = "inferno",
+  direction = 1,  # keep dark → bright
+  name      = "Average Daily Observation Count",
+  labels    = function(x) scales::label_number()(x * 1300)
+) +
+
+  scale_alpha(range = c(0.05, 0.80), guide = "none") +
+
+  coord_sf(
+    xlim = c(-170, -50),
+    ylim = c(25, 72),
+    expand = FALSE
+  ) +
+
+  labs(
+    title    = "Bird Migration Over North America - Neutral",
+    subtitle = "Month: {closest_state}",
+    x = NULL,
+    y = NULL
+  ) +
+
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background  = element_rect(fill = "white", color = NA),
+    panel.grid       = element_blank(),
+    axis.text        = element_blank(),
+    axis.title       = element_blank(),
+    legend.position = c(0.12, 0.18),  # bottom-left corner (x,y)
+legend.background = element_rect(fill = alpha("white", 0.75), color = NA),
+legend.key.height = unit(8, "pt"),
+legend.key.width  = unit(18, "pt")
+,
+    plot.title       = element_text(size = 20, face = "bold"),
+    plot.subtitle    = element_text(size = 16)
+  ) +
+
+  # Smooth animation
+  transition_states(
+    month,
+    transition_length = 2,   # how long to fade between months
+    state_length      = 1,   # hold a bit
+    wrap = TRUE
+  ) +
+  ease_aes("cubic-in-out")    # smooth fading of alpha & fill
+
+
+# 4. Render GIF (4:3 ratio, 2 sec per month) -------------------------------
+
+# 12 months * 2 sec = 24 sec total
+# fps = 12 → 24*12 = 288 frames
+
+anim <- animate(
+  p,
+  nframes = 288,
+  fps     = 12,
+  width   = 1200,   # 4
+  height  = 900,    # 3
+  renderer = gifski_renderer("bird_migration_monthly.gif")
+)
+
+anim
+
+```
+
+
