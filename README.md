@@ -3,13 +3,10 @@ SFU BigData Lab1 Project
 
 ## Dashboard Links
 
-### 📊 Historical Analysis & ML Prediction Dashboard
+### **[📊 Historical Analysis & ML Prediction Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
 
 We developed a historical analysis and machine learning–based prediction dashboard using **R (Shiny)**.  
 This dashboard visualizes long-term bird migration patterns and model-based abundance predictions under different ENSO phases.
-
-#### 🔗 Live Dashboard
-👉 **[View ML & Interactive Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
 
 #### ✨ Key Features
 - Historical migration visualization by **week, region, and species**
@@ -18,13 +15,10 @@ This dashboard visualizes long-term bird migration patterns and model-based abun
 - Filters for **month**, **ENSO phase**, and **species**
 - Built using **R, Shiny, and ggplot2**
 
-### 🌍 Real-Time Bird Observation Dashboard
+### **[🌍 Real-Time Bird Observation Dashboard](https://us-west-2.quicksight.aws.amazon.com/sn/account/journey-quicksight/dashboards/f44d5295-2f21-4aaf-a64d-66f7326bce2f/views/4820e29a-6fec-47af-be58-09f0ae77e80e)**
 
 We developed a real-time bird observation dashboard using **AWS QuickSight**.  
 The dashboard provides an interactive map that allows users to explore live bird observations across **Canada and the United States**.
-
-#### 🔗 Live Dashboard
-👉 **[View Real-Time Dashboard](https://us-west-2.quicksight.aws.amazon.com/sn/account/journey-quicksight/dashboards/f44d5295-2f21-4aaf-a64d-66f7326bce2f/views/4820e29a-6fec-47af-be58-09f0ae77e80e)**
 
 #### ✨ Key Features
 - Interactive map-based exploration
