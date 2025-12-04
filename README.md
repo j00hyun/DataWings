@@ -1,7 +1,17 @@
 # DataWings
 SFU BigData Lab1 Project
 
-## Dashboard Links
+## 📌 Project Overview
+
+This project analyzes how large-scale climate variability (ENSO: El Niño, Neutral, La Niña) influences bird migration patterns across North America using eBird observation data.
+
+We built:
+- A **historical analysis pipeline** using PySpark and AWS EMR
+- **Random Forest prediction models** for bird abundance
+- A **real-time data streaming system** using Kafka → S3 → Athena → QuickSight
+- Interactive **ML and real-time dashboards**
+
+## 🔗 Dashboard Links
 
 ### **[📊 Historical Analysis & ML Prediction Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
 
@@ -29,3 +39,28 @@ The dashboard provides an interactive map that allows users to explore live bird
 #### ⚠️ Access Note
 - You may need to **sign in with your AWS account** to view the dashboard.
 - Access is restricted to invited users.
+
+## 🏗 System Architecture
+
+- Historical Pipeline:  
+  eBird & NOAA ONI → S3 → EMR (PySpark) → Aggregation → ML (R)
+
+- Real-Time Pipeline:  
+  eBird API → Kafka → S3 → Glue → Athena → QuickSight
+
+## 🛠 Tech Stack
+
+**Data Engineering**
+- Python, PySpark, Apache Kafka, Kafka S3 Sink Connector
+- Amazon S3, EMR, Glue, Athena
+
+**Machine Learning**
+- R, Random Forest
+- RMSE, MAE, R² Evaluation
+
+**Visualization**
+- R Shiny (ML Dashboard)
+- AWS QuickSight (Real-Time Dashboard)
+
+**Database**
+- SQLite (Real-Time Deduplication)
