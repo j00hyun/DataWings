@@ -1,0 +1,12 @@
+name: final_dashboard
+title: final_dashboard
+username: jli624
+account: jli624
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16232891
+bundleId: 11270772
+url: https://jli624.shinyapps.io/final_dashboard/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
