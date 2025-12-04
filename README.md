@@ -77,7 +77,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 ## 📂 Data Source
 
-### Historical Data
+### 🗂️ Historical Data
 - eBird Observation Dataset (Cornell Lab of Ornithology)
 - NOAA Oceanic Niño Index (ONI)
 
@@ -88,5 +88,5 @@ The dashboard provides an interactive map that allows users to explore live bird
   - Swainson’s Thrush
   - Golden-winged Warbler
 
-### Real-Time Data
+### ⏱️ Real-Time Data
 - eBird “Recent Observations in a Region” API (24-hour rolling window)
