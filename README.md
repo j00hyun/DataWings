@@ -11,6 +11,12 @@ We built:
 - A **real-time data streaming system** using Kafka → S3 → Athena → QuickSight
 - Interactive **ML and real-time dashboards**
 
+## 👥 Team
+
+- Joohyun Park – Real-Time Pipeline, Kafka, AWS
+- Jiayi Li – ML Modeling, Shiny Dashboard
+- Hongrui Qu – Historical ETL, PySpark, EMR
+
 ## 🔗 Dashboard Links
 
 ### **[📊 Historical Analysis & ML Prediction Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
@@ -18,7 +24,7 @@ We built:
 We developed a historical analysis and machine learning–based prediction dashboard using **R (Shiny)**.  
 This dashboard visualizes long-term bird migration patterns and model-based abundance predictions under different ENSO phases.
 
-#### ✨ Key Features
+#### Key Features
 - Historical migration visualization by **week, region, and species**
 - **Random Forest–based abundance prediction** under El Niño, Neutral, and La Niña
 - Interactive **map-based visualization**
@@ -30,13 +36,13 @@ This dashboard visualizes long-term bird migration patterns and model-based abun
 We developed a real-time bird observation dashboard using **AWS QuickSight**.  
 The dashboard provides an interactive map that allows users to explore live bird observations across **Canada and the United States**.
 
-#### ✨ Key Features
+#### Key Features
 - Interactive map-based exploration
 - Filter by **date**, **country (CA / US)**, and **species**
 - View real-time observation counts and locations
 - Built on a real-time data pipeline using **Kafka → S3 → Athena → QuickSight**
 
-#### ⚠️ Access Note
+#### Access Note
 - You may need to **sign in with your AWS account** to view the dashboard.
 - Access is restricted to invited users.
 
@@ -44,6 +50,8 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 - Historical Pipeline:  
   eBird & NOAA ONI → S3 → EMR (PySpark) → Aggregation → ML (R) → ShinyAPP
+  
+  <img src="https://media.github.sfu.ca/user/4945/files/2b81f84a-b595-4f04-a3e7-37e2441de85e" width="400"/>
 
 - Real-Time Pipeline:  
   eBird API → Kafka → S3 → Glue → Athena → QuickSight
