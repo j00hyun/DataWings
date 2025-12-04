@@ -15,24 +15,15 @@ file_list <- c(
 # Initialize an empty data frame to hold all predictions
 predictions <- data.frame()
 
-# Loop through the files, read each one, and combine them using rbind()
-# IMPORTANT: In a real-world scenario, you MUST ensure all files have the exact same columns 
-# in the same order for this to work correctly.
 for (file_path in file_list) {
-  # Check if the file exists before attempting to read (optional but good practice)
-  # if (file.exists(file_path)) {
+
   temp_data <- read.csv(file_path, stringsAsFactors = FALSE)
   predictions <- rbind(predictions, temp_data)
-  # } else {
-  #     cat(paste("Warning: File not found -", file_path, "\n"))
-  # }
+
 }
 
-
-# Format the dataset to match the original structure
 data <- predictions %>%
   mutate(
-    # Rename columns to match original format (uppercase with dots)
     COUNTY = county,
     LATITUDE = latitude,
     LONGITUDE = longitude,
@@ -40,7 +31,7 @@ data <- predictions %>%
     MONTH = as.factor(month),
     CLIMATE = as.factor(enso_phase),
     
-    # Add placeholder columns that were in original but not in predictions
+
     SCIENTIFIC.NAME = species,
     EXOTIC.CODE = NA,
     COUNTRY = NA,
@@ -54,11 +45,9 @@ data <- predictions %>%
          OBSERVATION.DATE, TIME.OBSERVATIONS.STARTED, 
          DURATION.MINUTES, MONTH, CLIMATE)
 
-# Remove rows with NA in OBSERVATION.COUNT
+
 data <- data[!is.na(data$OBSERVATION.COUNT), ]
 
-# Define UI
-# Changed fluidPage to navbarPage to support multiple tabs
 ui <- navbarPage("Bird Migration Analysis", # Main app title
                  
                  tabPanel("Exploratory Data Analysis",
@@ -192,9 +181,6 @@ ui <- navbarPage("Bird Migration Analysis", # Main app title
                           )
                  )
                  
-                 # Second Tab: Swainson’s Thrush Migration Pattern with GIFs
-                 # Second Tab: Swainson’s Thrush Migration Pattern with GIFs
-                 # Second Tab: Migration Pattern & Summary Figures
                  
                  
 )
@@ -205,14 +191,14 @@ server <- function(input, output) {
   output$climate = renderUI({
     selectInput("climate", "CLIMATE", 
                 choices = c(unique(data$CLIMATE)), 
-                selected = unique(data$CLIMATE)[1])  # Fixed: use first available option
+                selected = unique(data$CLIMATE)[1])  
   })
   
   # Create species selector
   output$species = renderUI({
     selectInput("species", "SPECIES", 
                 choices = c(unique(data$SCIENTIFIC.NAME)), 
-                selected = unique(data$SCIENTIFIC.NAME)[1])  # Fixed: use first available option
+                selected = unique(data$SCIENTIFIC.NAME)[1])  
   })
   
   output$locations = renderLeaflet({
@@ -223,7 +209,7 @@ server <- function(input, output) {
     filtered = subset(filtered, filtered$MONTH == input$month)
     filtered = subset(filtered, filtered$SCIENTIFIC.NAME == input$species)
     
-    # If no data, return an empty map gracefully
+
     if (nrow(filtered) == 0) {
       return(
         leaflet() |>
@@ -233,9 +219,9 @@ server <- function(input, output) {
     }
     
     # Create a transformed value for color scaling
-    filtered$obs_log <- log1p(filtered$OBSERVATION.COUNT)  # log(1 + x)
+    filtered$obs_log <- log1p(filtered$OBSERVATION.COUNT)  
     
-    # Palette based on transformed values
+
     pal <- colorNumeric(
       palette = c("#ed7379", "#66a778", "#556589"),
       domain  = filtered$obs_log
@@ -261,7 +247,7 @@ server <- function(input, output) {
         title  = "Relative Density",
         position = "bottomright",
         labFormat = leaflet::labelFormat(
-          transform = function(x) round(expm1(x))  # convert log scale back to original for labels
+          transform = function(x) round(expm1(x))  
         )
       )
     

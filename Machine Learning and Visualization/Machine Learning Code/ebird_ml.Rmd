@@ -5,18 +5,14 @@ date: "2025-11-27"
 output: pdf_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-```
-
-
-```{r cars}
+```{r}
 # Load required libraries
 library(dplyr)
 library(randomForest)
 library(ggplot2)
 
 # Read the data
+# Change the file path/filter country to generate models for the rest regions in North America
 data <- read.csv("~/Desktop/cmpt732/project/gw.csv")
 data = data %>% filter(country == 'Canada')
 
@@ -33,11 +29,7 @@ data_clean <- data %>%
          avg_latitude, avg_longitude) %>%
   na.omit()
 
-cat("Total observations:", nrow(data_clean), "\n")
-cat("Number of states:", length(unique(data_clean$state)), "\n")
-cat("Number of counties:", length(unique(data_clean$county)), "\n\n")
 
-# Check data distribution by state
 state_summary <- data_clean %>%
   group_by(state) %>%
   summarise(
@@ -47,13 +39,11 @@ state_summary <- data_clean %>%
   ) %>%
   arrange(desc(n_observations))
 
-print(state_summary)
 
 # ============================================================
 # BUILD SEPARATE RANDOM FOREST MODEL FOR EACH STATE
 # ============================================================
 
-# Initialize list to store models
 state_models <- list()
 state_performance <- data.frame()
 
@@ -62,18 +52,13 @@ states_to_model <- state_summary %>%
   filter(n_observations >= 50) %>%
   pull(state)
 
-cat("\n=== Building models for", length(states_to_model), "states ===\n\n")
 
 for (state_name in states_to_model) {
   
-  cat("Processing state:", as.character(state_name), "\n")
-  
-  # Filter data for this state
   state_data <- data_clean %>%
     filter(state == state_name) %>%
     droplevels()  # Remove unused factor levels
   
-  # Check if state has enough data and multiple counties
   n_counties <- length(unique(state_data$county))
   
   if (nrow(state_data) < 20 || n_counties < 2) {
@@ -81,10 +66,7 @@ for (state_name in states_to_model) {
     next
   }
   
-  cat("  Observations:", nrow(state_data), "\n")
-  cat("  Counties:", n_counties, "\n")
   
-  # Check if county has too many levels for Random Forest
   if (n_counties > 53) {
     cat("  Using numeric features (too many counties)\n")
     
@@ -130,7 +112,7 @@ for (state_name in states_to_model) {
     train_data <- state_data[train_idx, ]
     test_data <- state_data[-train_idx, ]
     
-    # Build model with county as factor
+
     tryCatch({
       model <- randomForest(
         avg_daily_obs ~ county + month + enso_phase,
@@ -277,61 +259,7 @@ final_predictions <- all_predictions %>%
   arrange(state, county, month, enso_phase)
 
 # Save to CSV
+# Modify the file name for different predictions
 output_file <- "bird_predictions_gwca.csv"
 write.csv(final_predictions, output_file, row.names = FALSE)
-
-cat("\nPredictions saved to:", output_file, "\n")
-cat("Total predictions generated:", nrow(final_predictions), "\n")
-cat("States included:", length(unique(final_predictions$state)), "\n")
-
-# Display sample
-cat("\nSample predictions:\n")
-print(head(final_predictions, 15))
-
-# Summary statistics
-cat("\nPrediction Summary:\n")
-summary(final_predictions$predicted_birds)
-
-# ============================================================
-# SAVE ALL MODELS
-# ============================================================
-
-# Save all models in a single RDS file
-saveRDS(state_models, "state_models.rds")
-cat("\nAll models saved to: state_models.rds\n")
-
-# To load later:
-# loaded_models <- readRDS("state_models.rds")
-# colorado_model <- loaded_models[["Colorado"]]
-
-# ============================================================
-# FUNCTION TO MAKE PREDICTIONS FOR NEW DATA
-# ============================================================
-
-predict_birds_by_state <- function(state_name, county, month, enso_phase) {
-  # Load models
-  models <- readRDS("state_models.rds")
-  
-  if (!state_name %in% names(models)) {
-    return(paste("No model available for state:", state_name))
-  }
-  
-  model <- models[[state_name]]
-  
-  # Create input data
-  new_data <- data.frame(
-    county = factor(county),
-    month = factor(month),
-    enso_phase = factor(enso_phase)
-  )
-  
-  # Make prediction
-  prediction <- predict(model, newdata = new_data)
-  
-  return(prediction)
-}
-
-cat("\n=== EXAMPLE: Using prediction function ===\n")
-cat("Use: predict_birds_by_state('Colorado', 'Weld', '4', 'El Nino')\n")
-```
 
