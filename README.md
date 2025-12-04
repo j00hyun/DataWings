@@ -74,3 +74,19 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 **Database**
 - SQLite (Real-Time Deduplication)
+
+## 📂 Data Source
+
+### Historical Data
+- eBird Observation Dataset (Cornell Lab of Ornithology)
+- NOAA Oceanic Niño Index (ONI)
+
+**Scope**
+- Time Range: 1995 Jan – 2025 Sep
+- Region: Canada & United States
+- Species:
+  - Swainson’s Thrush
+  - Golden-winged Warbler
+
+### Real-Time Data
+- eBird “Recent Observations in a Region” API (24-hour rolling window)
