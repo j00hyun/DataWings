@@ -13,7 +13,7 @@ We built:
 
 ## 👥 Team
 
-- Joohyun Park – Real-Time Pipeline, Kafka, AWS
+- Joohyun Park – Real-Time Pipeline, Kafka, QuickSight Dashboard
 - Jiayi Li – ML Modeling, Shiny Dashboard
 - Hongrui Qu – Historical ETL, PySpark, EMR
 
