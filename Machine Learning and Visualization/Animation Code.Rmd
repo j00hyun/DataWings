@@ -5,17 +5,8 @@ date: "2025-11-29"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-```
 
-## R Markdown
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
+```{r}
 library(tidyverse)
 library(sf)
 library(rnaturalearth)
@@ -24,7 +15,6 @@ library(gganimate)
 library(gifski)
 library(viridis)
 
-# 1. Load and clean data ---------------------------------------------------
 df1 = read.csv("~/Desktop/cmpt732/project/weekly/gw1.csv")
 df2 = read.csv("~/Desktop/cmpt732/project/weekly/gw2.csv")
 df3 = read.csv("~/Desktop/cmpt732/project/weekly/gw3.csv")
@@ -56,7 +46,7 @@ birds <- rbind(df1, df2, df3, df4, df5, df6, df7) %>%
     week = factor(week, levels = 1:52, ordered = TRUE)
   )
 
-# 1b. Compute average latitude per week ------------------------------------
+
 
 lat_by_week <- birds %>%
   group_by(week) %>%
@@ -69,7 +59,6 @@ lat_by_week <- birds %>%
     .groups = "drop"
   )
 
-# 2. Maps ------------------------------------------------------------------
 
 na_map <- ne_countries(
   country = c("Canada", "United States of America"),
@@ -82,12 +71,12 @@ states_provinces <- ne_states(
   returnclass = "sf"
 )
 
-# 3. Plot ------------------------------------------------------------------
+
 
 p <- ggplot() +
   geom_sf(
     data   = na_map,
-    fill   = "white",        # map fill white
+    fill   = "white",       
     colour = "grey40",
     linewidth = 0.3
   ) +
@@ -102,7 +91,7 @@ p <- ggplot() +
     aes(
       x     = median_longitude,
       y     = median_latitude,
-      fill  = after_stat(level),   # color encodes density
+      fill  = after_stat(level),  
       weight = avg_daily_obs
     ),
     geom    = "polygon",
@@ -110,7 +99,7 @@ p <- ggplot() +
     colour  = NA,
     h       = c(3, 3),
     na.rm   = TRUE,
-    alpha   = 0.85                 # fixed, non-transparent polygons
+    alpha   = 0.85                
   ) +
   # Horizontal line: average latitude for that week
   geom_hline(
@@ -152,7 +141,7 @@ p <- ggplot() +
   ) +
   transition_manual(week)
 
-# 4. Render GIF ------------------------------------------------------------
+
 
 anim <- animate(
   p,
@@ -167,13 +156,3 @@ anim
 
 
 ```
-
-## Including Plots
-
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
