@@ -1,6 +1,6 @@
 # end-to-end test for the eBird + ONI pipeline on small test data files
-# to run: python3 test.py
-# csil: source ~/venvs/spark/bin/activate
+# some special test cases for examnite key features
+# to run: python3 test_e2e.py
 
 import subprocess
 from pathlib import Path
@@ -98,7 +98,7 @@ def main():
         .getOrCreate()
     )
 
-    # ---------- Test 1: ONI_clean ----------
+    # Test 1: ONI_clean 
     print("\n[Test 1] Checking ONI_clean")
     oni_df = spark.read.option("header", True).csv(str(oni_clean))
 
@@ -124,7 +124,7 @@ def main():
 
     print("[Test 1] Passed.")
 
-    # ---------- Test 2: monthly aggregation ----------
+    # Test 2: monthly aggregation
     print("\n[Test 2-M] Checking ebird_monthly_agg")
 
     monthly_df = spark.read.parquet(str(ebird_monthly))
@@ -156,7 +156,7 @@ def main():
 
     print("[Test 2-M] Passed.")
 
-    # ---------- Test 2: weekly aggregation ----------
+    #Test 2: weekly aggregation
     print("\n[Test 2-W] Checking ebird_weekly_agg consistency with monthly")
 
     weekly_df = spark.read.parquet(str(ebird_weekly))
@@ -188,7 +188,7 @@ def main():
 
     print("[Test 2-W] Passed.")
 
-    # ---------- Test 3: final joined output (monthly) ----------
+    # Test 3: final joined output (monthly)
     print("\n[Test 3-M] Checking final joined monthly output")
 
     final_monthly_df = spark.read.option("header", True).csv(str(final_out_monthly))
@@ -219,7 +219,7 @@ def main():
 
     print("[Test 3-M] Passed.")
 
-    # ---------- Test 3: final joined output (weekly) ----------
+    #Test 3: final joined output (weekly)
     print("\n[Test 3-W] Checking final joined weekly output")
 
     final_weekly_df = spark.read.option("header", True).csv(str(final_out_weekly))
@@ -238,7 +238,7 @@ def main():
 
     print("[Test 3-W] Passed.")
 
-    print("ALL TESTS PASSED ")
+    print("all test pass")
 
     spark.stop()
 

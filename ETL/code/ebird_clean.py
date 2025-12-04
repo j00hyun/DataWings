@@ -1,7 +1,6 @@
 from pyspark.sql import SparkSession, functions as F
 import argparse
 
-
 def parse_args():
     p = argparse.ArgumentParser(description="ebird etl (parquet, select columns)")
     p.add_argument("--input", required=True,
@@ -104,7 +103,7 @@ def final_columns(df):
     df_out = df.select(*existing_cols)
     return df_out
 
-
+# prquet
 def write_parquet(df, output_path):
     (
         df

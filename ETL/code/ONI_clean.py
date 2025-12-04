@@ -27,7 +27,8 @@ def main():
     )
     print(f"Number of input rows: {oni_raw.count()}")
 
-    # Convert year column & remove header repeats
+    # Convert year column & remove repeat headers
+    # filtered by the year range
     oni = (
         oni_raw
         .withColumn("year", F.col("Year").cast("int"))
@@ -49,7 +50,7 @@ def main():
             .withColumn("oni", F.col("oni").cast("double"))
     )
 
-    # change season to the middle month
+    # change seasonal window to the middle month
     oni_long = (
     oni_long
     .withColumn(
@@ -69,8 +70,7 @@ def main():
     )
 )
 
-
-    # ENSO classification
+    # ENSO phases label
     oni_long = (
         oni_long
         .withColumn(
@@ -89,7 +89,7 @@ def main():
     
     mapping_expr = F.create_map(*[F.lit(x) for kv in month_names.items() for x in kv])
 
-    
+    #final datasets
     oni_final = (
         oni_long
         .withColumn("month_name", mapping_expr[F.col("month")])
@@ -108,7 +108,6 @@ def main():
         .option("header", True)
         .csv(args.output)
     )
-
 
     spark.stop()
 

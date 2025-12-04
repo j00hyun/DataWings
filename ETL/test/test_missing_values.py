@@ -1,6 +1,6 @@
 from pyspark.sql import SparkSession, functions as F
 import argparse
-#spark-submit test-missing.py --input sample-us-gwwar.parquet
+#to run: spark-submit test_missing_values.py --input sample-us-gwwar.parquet
 
 def parse_args():
     p = argparse.ArgumentParser(description="Test missing data causes")
@@ -21,7 +21,7 @@ def main():
     print("Distinct raw observation_count values")
     df.select("observation_count").distinct().show(50, truncate=False)
 
-    print("=== Count of rows where observation_count == 'X'")
+    print("Count of rows where observation_count == 'X'")
     print(df.filter(F.col("observation_count") == "X").count())
 
     # Cast to int

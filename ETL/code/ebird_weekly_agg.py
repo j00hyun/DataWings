@@ -7,7 +7,6 @@ def parse_args():
     p.add_argument("--output", required=True, help="output path for ebird weekly aggregation")
     return p.parse_args()
 
-
 def main():
     args = parse_args()
 
@@ -23,17 +22,16 @@ def main():
     df = df.withColumn(
     "observation_count",
     F.when(F.col("observation_count") == "X", F.lit(1))        # change X to 1
-     .otherwise(F.expr("try_cast(observation_count AS INT)"))  # to numbers
+     .otherwise(F.expr("try_cast(observation_count AS INT)"))  # other values to numbers
      )
-
 
     weekly = (
         df.groupBy("year", "month","week", "country", "state", "county")
           .agg(
-              # how many total in this week this county
+              # how many total observation in this week this county
               F.sum("observation_count").alias("total_obs"),
 
-              # how many record in this week this county
+              # how many record are reported in this week this county
               F.count("*").alias("num_records"),
 
               # how many different day have records
@@ -43,6 +41,7 @@ def main():
               F.percentile_approx("latitude", 0.5).alias("median_latitude"),
               F.percentile_approx("longitude", 0.5).alias("median_longitude")
           )
+          
           # average observation counts
           .withColumn(
               "avg_daily_obs",

@@ -1,7 +1,8 @@
 from pyspark.sql import SparkSession, functions as F
-#spark-submit test-raw.py
+# to run spark-submit test_unusual_dashboard.py
+# check for any unusual data detected in the dashboard
 
-spark = SparkSession.builder.appName("check_raw").getOrCreate()
+spark = SparkSession.builder.appName("check_unusual").getOrCreate()
 
 raw_path = "sample-gowwar_US.txt"
 

@@ -8,7 +8,6 @@ def parse_args():
     p.add_argument("--output", required=True, help="output path for final csv file")
     return p.parse_args()
 
-
 def main():
     args = parse_args()
 
@@ -18,9 +17,7 @@ def main():
         .getOrCreate()
     )
     
-
-    # Read all child directories within the each specie folder
-    # append "*" to ensure we read all child directories
+    # Read all child directories within each specie folder
     input_path = f"{args.input_ebird.rstrip('/')}/*"
     ebird = spark.read.parquet(input_path)
     print(f"Number of input ebird rows: {ebird.count()}")
@@ -36,12 +33,14 @@ def main():
     )
     print(f"Number of input oni rows: {oni.count()}")
 
+    # join with ebird
     final = (
         ebird.join(oni, on=["year", "month"], how="left")
              .orderBy("year", "month", "country", "state", "county")
     )
     print(f"Number of output rows: {final.count()}")
 
+    # final dataset
     final = final.select(
         "year",
         "month",
@@ -65,7 +64,6 @@ def main():
     )
 
     spark.stop()
-
 
 if __name__ == "__main__":
     main()

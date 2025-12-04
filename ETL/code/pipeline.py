@@ -7,7 +7,6 @@ def run(cmd):
     print(f"\n=== Running: {cmd} ===")
     subprocess.run(cmd, shell=True, check=True)
 
-
 def main():
     # load config.json file
     with open("config.json") as f:
@@ -65,6 +64,7 @@ def main():
             )
 
             # aggregation choice
+            # monthly
             if aggregation == "monthly":
                 agg_script = "ebird_monthly_agg.py"
                 agg_out = f"{ebird_monthly}/{sp}/{country}"
