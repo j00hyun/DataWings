@@ -89,4 +89,4 @@ The dashboard provides an interactive map that allows users to explore live bird
   - Golden-winged Warbler
 
 ### ⏱️ Real-Time Data
-- eBird “Recent Observations in a Region” API (24-hour rolling window)
+- eBird “Recent Observations in a Region” API (24-hour rolling window, 30-min interval)
