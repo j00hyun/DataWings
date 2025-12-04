@@ -29,11 +29,26 @@ print(
     ).count()
 )
 
+
+print("Any indiana row")
+print(
+    df.filter(
+        (F.col("STATE") == "Indiana")
+    ).count()
+)
+
 print("Count Ohio July raw rows")
 print(
     df.filter(
         (F.col("STATE") == "Ohio") &
         (F.col("month") == 7)
+    ).count()
+)
+
+print("Any Ohio row")
+print(
+    df.filter(
+        (F.col("STATE") == "Ohio")
     ).count()
 )
 
