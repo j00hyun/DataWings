@@ -1,0 +1,179 @@
+---
+title: "Untitled"
+author: "Jiayi Li"
+date: "2025-11-29"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+library(tidyverse)
+library(sf)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(gganimate)
+library(gifski)
+library(viridis)
+
+# 1. Load and clean data ---------------------------------------------------
+df1 = read.csv("~/Desktop/cmpt732/project/weekly/gw1.csv")
+df2 = read.csv("~/Desktop/cmpt732/project/weekly/gw2.csv")
+df3 = read.csv("~/Desktop/cmpt732/project/weekly/gw3.csv")
+df4 = read.csv("~/Desktop/cmpt732/project/weekly/gw4.csv")
+df5 = read.csv("~/Desktop/cmpt732/project/weekly/gw5.csv")
+df6 = read.csv("~/Desktop/cmpt732/project/weekly/gw6.csv")
+df7 = read.csv("~/Desktop/cmpt732/project/weekly/gw7.csv")
+
+
+birds <- rbind(df1, df2, df3, df4, df5, df6, df7) %>%
+  filter(
+    enso_phase == "El Nino",
+    !is.na(avg_daily_obs),
+    !is.na(median_longitude),
+    !is.na(median_latitude),
+    !is.na(avg_daily_obs)
+  ) %>%
+  mutate(week = as.integer(week)) %>%
+  group_by(week) %>%
+  # ensure KDE has enough data & some spatial spread each week
+  filter(
+    n() >= 5,
+    n_distinct(median_longitude) > 1,
+    n_distinct(median_latitude)  > 1
+  ) %>%
+  ungroup() %>%
+  mutate(
+    # force all 52 weeks; missing weeks -> blank frames
+    week = factor(week, levels = 1:52, ordered = TRUE)
+  )
+
+# 1b. Compute average latitude per week ------------------------------------
+
+lat_by_week <- birds %>%
+  group_by(week) %>%
+  summarise(
+    mean_lat = weighted.mean(
+      x = median_latitude,
+      w = avg_daily_obs,
+      na.rm = TRUE
+    ),
+    .groups = "drop"
+  )
+
+# 2. Maps ------------------------------------------------------------------
+
+na_map <- ne_countries(
+  country = c("Canada", "United States of America"),
+  scale = "medium",
+  returnclass = "sf"
+)
+
+states_provinces <- ne_states(
+  country = c("United States of America", "Canada"),
+  returnclass = "sf"
+)
+
+# 3. Plot ------------------------------------------------------------------
+
+p <- ggplot() +
+  geom_sf(
+    data   = na_map,
+    fill   = "white",        # map fill white
+    colour = "grey40",
+    linewidth = 0.3
+  ) +
+  geom_sf(
+    data   = states_provinces,
+    fill   = NA,
+    colour = "grey60",
+    linewidth = 0.2
+  ) +
+  stat_density_2d(
+    data = birds,
+    aes(
+      x     = median_longitude,
+      y     = median_latitude,
+      fill  = after_stat(level),   # color encodes density
+      weight = avg_daily_obs
+    ),
+    geom    = "polygon",
+    contour = TRUE,
+    colour  = NA,
+    h       = c(3, 3),
+    na.rm   = TRUE,
+    alpha   = 0.85                 # fixed, non-transparent polygons
+  ) +
+  # Horizontal line: average latitude for that week
+  geom_hline(
+  data = lat_by_week,
+  aes(yintercept = mean_lat, group = week),
+  colour = "#333333",
+  linewidth = 0.7,
+  linetype = "dashed"
+) +
+  # Purple gradient for density
+  scale_fill_gradientn(
+    colours = c("#c6bed3", "#a99dba", "#8a7ea5", "#7f6f9b", "#705f92"),
+    name    = "Relative Density"
+  ) +
+  coord_sf(
+    xlim   = c(-170, -50),
+    ylim   = c(25, 72),
+    expand = FALSE
+  ) +
+  labs(
+    title    = "Golden-winged Warbler Migration – El Nino",
+    subtitle = "Week: {current_frame}",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.background  = element_rect(fill = "grey90", color = NA),  # light grey
+    plot.background   = element_rect(fill = "grey90", color = NA),
+    panel.grid        = element_blank(),
+    axis.text         = element_blank(),
+    axis.title        = element_blank(),
+    legend.position   = c(0.12, 0.18),
+    legend.background = element_rect(fill = alpha("white", 0.75), color = NA),
+    legend.key.height = unit(8, "pt"),
+    legend.key.width  = unit(18, "pt"),
+    plot.title        = element_text(size = 20, face = "bold"),
+    plot.subtitle     = element_text(size = 16)
+  ) +
+  transition_manual(week)
+
+# 4. Render GIF ------------------------------------------------------------
+
+anim <- animate(
+  p,
+  nframes  = length(levels(birds$week)),  # up to 52 weeks
+  fps      = 1,
+  width    = 1200,
+  height   = 900,
+  renderer = gifski_renderer("gw_el_nino.gif")
+)
+
+anim
+
+
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
