@@ -57,11 +57,11 @@ The dashboard provides an interactive map that allows users to explore live bird
 - Amazon S3, EMR, Glue, Athena
 
 **Machine Learning**
-- R, Random Forest
-- RMSE, MAE, R² Evaluation
+- RStudio (randomForest, dplyr, ggplot2)
 
 **Visualization**
-- R Shiny (ML Dashboard)
+- R Shiny 
+- gganimate
 - AWS QuickSight (Real-Time Dashboard)
 
 **Database**
