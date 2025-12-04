@@ -43,7 +43,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 ## 🏗 System Architecture
 
 - Historical Pipeline:  
-  eBird & NOAA ONI → S3 → EMR (PySpark) → Aggregation → ML (R)
+  eBird & NOAA ONI → S3 → EMR (PySpark) → Aggregation → ML (R) → ShinyAPP
 
 - Real-Time Pipeline:  
   eBird API → Kafka → S3 → Glue → Athena → QuickSight
