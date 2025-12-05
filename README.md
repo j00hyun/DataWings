@@ -23,6 +23,7 @@ We built:
 
 We developed a historical analysis and machine learning–based prediction dashboard using **R (Shiny)**.  
 This dashboard visualizes long-term bird migration patterns and model-based observations predictions under different ENSO phases.
+Built using **R, Shiny, and ggplot2**
 
 #### Key Features
 **Exploratory Data Analysis：**
@@ -31,8 +32,7 @@ This dashboard visualizes long-term bird migration patterns and model-based obse
 
 **Prediction Map：**
 - **Random Forest–based bird observation prediction** under different phase of ENSO(El Niño, Neutral, and La Niña)
-- Interactive **map-based visualization** allow User select for **month**, **ENSO phase**, and **species**
-Built using **R, Shiny, and ggplot2**
+- Interactive **map-based visualization** allow User select for **month**, **ENSO phase**, and **species**  
 
 ### **[🌍 Real-Time Bird Observation Dashboard](https://us-west-2.quicksight.aws.amazon.com/sn/account/journey-quicksight/dashboards/f44d5295-2f21-4aaf-a64d-66f7326bce2f/views/4820e29a-6fec-47af-be58-09f0ae77e80e)**
 
