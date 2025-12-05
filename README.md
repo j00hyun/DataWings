@@ -51,7 +51,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 ## 🏗 System Architecture
 
-- Historical Pipeline:  
+**Historical Pipeline:**  
   eBird & NOAA ENSO datasets → S3 → Data cleaning & processing(EMR/PySpark) → ML (R) → ShinyAPP
 - ETL Configuration:  
   Run entire historical ETL at once with: `python3 pipeline.py`  
@@ -64,7 +64,7 @@ The dashboard provides an interactive map that allows users to explore live bird
   <img src="ETL/code/ETL-workflow.png" width="400"/>
   
 
-- Real-Time Pipeline:  
+**Real-Time Pipeline**  
   eBird API → Kafka → S3 → Glue → Athena → QuickSight 
   
   <img src="https://media.github.sfu.ca/user/4945/files/e1cb51a6-60d9-4ab2-a7db-d4c5d2f85715" width="800"/>
