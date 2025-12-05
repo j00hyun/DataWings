@@ -25,9 +25,9 @@ We developed a historical analysis and machine learning–based prediction dashb
 This dashboard visualizes long-term bird migration patterns and model-based observations predictions under different ENSO phases.
 
 #### Key Features
-**Historical dashboard**
+-**Historical dashboard**
 - Historical migration pattern visualization by **weekly and per-species** for historical data dashboard
-**ML dashboard**
+-**ML dashboard**
 - **Random Forest–based bird observation prediction** under different phase of ENSO(El Niño, Neutral, and La Niña)
 - Interactive **map-based visualization** allow User select for **month**, **ENSO phase**, and **species**
 Built using **R, Shiny, and ggplot2**
