@@ -52,7 +52,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 ## 🏗 System Architecture
 
 **Historical Pipeline:**  
-  eBird & NOAA ENSO datasets → S3 → Data cleaning & processing(EMR/PySpark) → ML (R) → ShinyAPP
+  eBird & NOAA ENSO datasets → S3 → ETL (EMR/PySpark) → ML (R) → ShinyAPP
 - ETL Configuration:  
   Run entire historical ETL at once with: `python3 pipeline.py`  
   `config.json` stores all user settings including species, countries, year ranges, file paths, and the choice of weekly or monthly aggregation
