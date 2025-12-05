@@ -3,10 +3,10 @@ SFU BigData Lab1 Project
 
 ## 📌 Project Overview
 
-This project analyzes how large-scale climate variability (ENSO: El Niño, Neutral, La Niña) influences bird migration patterns across North America using eBird observation data.
+This project analyzes how large-scale climate variability (ENSO: El Niño, Neutral, La Niña) influences bird migration patterns across North America.
 
 We built:
-- A **historical analysis pipeline** using PySpark and AWS EMR
+- A **Reusable, configuration-driven ETL pipeline** using PySpark and AWS EMR
 - **Random Forest prediction models** for bird abundance
 - A **real-time data streaming system** using Kafka → S3 → Athena → QuickSight
 - Interactive **ML and real-time dashboards**
@@ -25,10 +25,10 @@ We developed a historical analysis and machine learning–based prediction dashb
 This dashboard visualizes long-term bird migration patterns and model-based abundance predictions under different ENSO phases.
 
 #### Key Features
-- Historical migration visualization by **week, region, and species**
-- **Random Forest–based abundance prediction** under El Niño, Neutral, and La Niña
+- Historical migration visualization by **week, region, and species** for historical data dashboard
+- **Random Forest–based bird observation prediction** under ENSO(El Niño, Neutral, and La Niña)
 - Interactive **map-based visualization**
-- Filters for **month**, **ENSO phase**, and **species**
+- User sselect for **month**, **ENSO phase**, and **species** for ML dashboard
 - Built using **R, Shiny, and ggplot2**
 
 ### **[🌍 Real-Time Bird Observation Dashboard](https://us-west-2.quicksight.aws.amazon.com/sn/account/journey-quicksight/dashboards/f44d5295-2f21-4aaf-a64d-66f7326bce2f/views/4820e29a-6fec-47af-be58-09f0ae77e80e)**
@@ -49,7 +49,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 ## 🏗 System Architecture
 
 - Historical Pipeline:  
-  eBird & NOAA ONI → S3 → EMR (PySpark) → Aggregation → ML (R) → ShinyAPP
+  eBird & NOAA ENSO datasets → S3 → Data cleaning & processing(EMR/PySpark) → ML (R) → ShinyAPP
   
   <img src="https://media.github.sfu.ca/user/4945/files/2b81f84a-b595-4f04-a3e7-37e2441de85e" width="400"/>
 
@@ -81,11 +81,11 @@ The dashboard provides an interactive map that allows users to explore live bird
 - eBird Observation Dataset (Cornell Lab of Ornithology)
 - NOAA Oceanic Niño Index (ONI)
 
-**Scope**
+**Scope for historical data**
 - Time Range: 1995 Jan – 2025 Sep
 - Region: Canada & United States
 - Species:
-  - Swainson’s Thrush
+  - Swainson’s Thrush(olive-backed subspecies)
   - Golden-winged Warbler
 
 ### ⏱️ Real-Time Data
