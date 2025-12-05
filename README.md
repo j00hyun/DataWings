@@ -27,7 +27,7 @@ This dashboard visualizes long-term bird migration patterns and model-based obse
 #### Key Features
 **Exploratory Data Analysis：**
 - Historical migration pattern visualization by **weekly and per-species** 
-- Average Latitude Comparison Between**El Niño  La Niña**
+- Average Latitude Comparison Between **El Niño  La Niña**
 
 **Prediction Map：**
 - **Random Forest–based bird observation prediction** under different phase of ENSO(El Niño, Neutral, and La Niña)
