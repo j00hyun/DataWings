@@ -3,11 +3,11 @@ SFU BigData Lab1 Project
 
 ## 📌 Project Overview
 
-This project analyzes how large-scale climate variability (ENSO: El Niño, Neutral, La Niña) influences bird migration patterns across North America.
+This project analyzes how large-scale climate variability ENSO(El Niño, Neutral, La Niña) influences bird migration patterns across North America.
 
 We built:
 - A **Reusable, configuration-driven ETL pipeline** using PySpark and AWS EMR
-- **Random Forest prediction models** for bird abundance
+- **Machine learning prediction models** for bird observations
 - A **real-time data streaming system** using Kafka → S3 → Athena → QuickSight
 - Interactive **ML and real-time dashboards**
 
@@ -22,14 +22,15 @@ We built:
 ### **[📊 Historical Analysis & ML Prediction Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
 
 We developed a historical analysis and machine learning–based prediction dashboard using **R (Shiny)**.  
-This dashboard visualizes long-term bird migration patterns and model-based abundance predictions under different ENSO phases.
+This dashboard visualizes long-term bird migration patterns and model-based observations predictions under different ENSO phases.
 
 #### Key Features
-- Historical migration visualization by **week, region, and species** for historical data dashboard
-- **Random Forest–based bird observation prediction** under ENSO(El Niño, Neutral, and La Niña)
-- Interactive **map-based visualization**
-- User sselect for **month**, **ENSO phase**, and **species** for ML dashboard
-- Built using **R, Shiny, and ggplot2**
+**Historical dashboard**
+- Historical migration pattern visualization by **weekly and per-species** for historical data dashboard
+**ML dashboard**
+- **Random Forest–based bird observation prediction** under different phase of ENSO(El Niño, Neutral, and La Niña)
+- Interactive **map-based visualization** allow User select for **month**, **ENSO phase**, and **species**
+Built using **R, Shiny, and ggplot2**
 
 ### **[🌍 Real-Time Bird Observation Dashboard](https://us-west-2.quicksight.aws.amazon.com/sn/account/journey-quicksight/dashboards/f44d5295-2f21-4aaf-a64d-66f7326bce2f/views/4820e29a-6fec-47af-be58-09f0ae77e80e)**
 
@@ -74,6 +75,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 **Database**
 - SQLite (Real-Time Deduplication)
+- S3 (Raw & Clean data storage)
 
 ## 📂 Data Source
 
