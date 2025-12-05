@@ -54,7 +54,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 - Historical Pipeline:  
   eBird & NOAA ENSO datasets → S3 → Data cleaning & processing(EMR/PySpark) → ML (R) → ShinyAPP
   
-  <img src="https://media.github.sfu.ca/user/4945/files/2b81f84a-b595-4f04-a3e7-37e2441de85e" width="400"/>
+  <img src="ETL/code/ETL-workflow.png" width="400"/>
 
 - Real-Time Pipeline:  
   eBird API → Kafka → S3 → Glue → Athena → QuickSight
