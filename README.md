@@ -21,7 +21,7 @@ We built:
 
 ### **[📊 Historical Analysis & ML Prediction Dashboard](https://jli624.shinyapps.io/final_dashboard/)**
 
-We developed a historical analysis and machine learning–based prediction dashboard using **R (Shiny)**.  
+We developed a historical analysis and machine learning–based prediction dashboard  
 This dashboard visualizes long-term bird migration patterns and model-based observations predictions under different ENSO phases.  
 Built using **R, Shiny, and ggplot2**
 
