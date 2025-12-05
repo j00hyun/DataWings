@@ -53,7 +53,7 @@ The dashboard provides an interactive map that allows users to explore live bird
 
 - Historical Pipeline:  
   eBird & NOAA ENSO datasets → S3 → Data cleaning & processing(EMR/PySpark) → ML (R) → ShinyAPP
-- Configuration:
+- ETL Configuration:
   Running the entire historical ETL need only one command: python3 pipeline.py
   config.json stores all user settings (species, countries, year ranges, file paths, and the choice of weekly or monthly aggregation)
 - Raw file requirement:
