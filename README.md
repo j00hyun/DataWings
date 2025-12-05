@@ -58,7 +58,7 @@ The dashboard provides an interactive map that allows users to explore live bird
   `config.json` stores all user settings including species, countries, year ranges, file paths, and the choice of weekly or monthly aggregation
 - Raw file requirement:  
   eBird: raw txt file download from eBird and named using the pattern species_country.txt  
-  Enso: csv file download from NOAA
+  NOAA ENSO: csv file download from NOAA
   
 - Overall structure for ETL  
   <img src="ETL/code/ETL-workflow.png" width="400"/>
